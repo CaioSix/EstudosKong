@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nomes-frontend
+  namespace: lab-nomes
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nomes-frontend
+  template:
+    metadata:
+      labels:
+        app: nomes-frontend
+    spec:
+      containers:
+        - name: nomes-frontend
+          image: caiohenriquecal/frontestudokong:v2
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: VITE_API_URL
+              # value: "http://kong-proxy.lab-nomes.svc.cluster.local:8000"
+              value: "http://192.168.49.2:30081"  
+
+          ports:
+            - containerPort: 5173
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nomes-frontend
+  namespace: lab-nomes
+spec:
+  selector:
+    app: nomes-frontend
+  ports:
+    - port: 80
+      targetPort: 5173
+      protocol: TCP
+  type: NodePort

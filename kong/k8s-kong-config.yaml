@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kong-config
+  namespace: lab-nomes
+data:
+  kong.yml: |
+    _format_version: "3.0"
+    services:
+      - name: nomes-backend-service
+        url: http://nomes-backend.lab-nomes.svc.cluster.local:3000
+        routes:
+          - name: nomes-backend-route
+            paths:
+              - /api
+            strip_path: false 

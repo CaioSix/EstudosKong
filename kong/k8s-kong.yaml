@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kong
+  namespace: lab-nomes
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kong
+  template:
+    metadata:
+      labels:
+        app: kong
+    spec:
+      containers:
+        - name: kong
+          image: kong:3.6
+          env:
+            - name: KONG_DATABASE
+              value: "off"                     # modo DB-less
+            - name: KONG_DECLARATIVE_CONFIG
+              value: /kong/declarative/kong.yml
+            - name: KONG_PROXY_LISTEN
+              value: "0.0.0.0:8000"
+          volumeMounts:
+            - name: kong-config-volume
+              mountPath: /kong/declarative
+          ports:
+            - containerPort: 8000
+              name: proxy
+      volumes:
+        - name: kong-config-volume
+          configMap:
+            name: kong-config
+            items:
+              - key: kong.yml
+                path: kong.yml
+---
+
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: kong-proxy
+  namespace: lab-nomes
+spec:
+  selector:
+    app: kong
+  type: NodePort
+  ports:
+    - name: proxy
+      port: 8000
+      targetPort: 8000
+      protocol: TCP
+      nodePort: 30081   # porta externa em todos os nodes
